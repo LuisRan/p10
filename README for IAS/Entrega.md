@@ -26,3 +26,5 @@ LuisRan es la cuenta autora de los commits y pull requests de la práctica. Cada
 Se usó Codex para planear, escribir y revisar código, automatizar escenarios con ADB, documentar y gestionar los PR. Se contrastó el resultado con Gradle y Xcode, las pruebas del contrato, las respuestas del servicio y las capturas reales. Durante la verificación se corrigió una incompatibilidad entre el Kotlin de Android y KMP, y se corrigió la propiedad `description_` exportada a Swift para mostrar el texto de la ficha.
 
 Salones y POW pertenecen al proyecto del semestre. Sus issues y contribuciones se coordinan en sus repositorios según la asignación docente. Esta entrega corresponde a Órbita QR.
+
+Entre las contribuciones previas que figuran a nombre de LuisRan en POW están [preferencias de caché y FPS](https://github.com/gabrielhuav/PolitecnicoOpenWorld/pull/204) y [pruebas de las reglas de tráfico](https://github.com/gabrielhuav/PolitecnicoOpenWorld/pull/210). Los dos PR figuraban abiertos al registrar la entrega.

@@ -1,0 +1,31 @@
+# Matriz de pruebas
+
+La prueba móvil local se ejecutó en el AVD Medium Phone con Android 37 y ARM64. La captura iOS se obtuvo en iPhone 18 Pro Simulator, iOS 27.2, con Xcode 27.2 (27B52). Los QR contienen IDs de la práctica y las fichas solar y lunar son datos de una exposición de demostración.
+
+| Destino | Entrada o paso | Resultado esperado | Resultado observado |
+| --- | --- | --- | --- |
+| JVM compartida | Ejecutar `:shared:jvmTest` | Aceptar QR v1, conservar IDs válidos y rechazar formato no permitido | Pasó la suite de contrato |
+| Servicio Node | `node --test service/server.test.mjs` | Distinguir roles y errores 400, 401, 403, 404 y 409. Conservar versión ante duplicado y retirar selección obsoleta | Pasó la suite de intercambio |
+| Android 37 | Generar el QR solar e importar una imagen del QR generado | Recuperar y consultar `p10:v1:solar` | App mostró «Ficha consultada en el servicio» |
+| Android 37 | Introducir `bad:solar` | Mostrar validación antes de consultar | QR inválido |
+| Android 37 | Introducir `p10:v1:desconocido` | Mostrar 404 legible | La ficha solicitada no existe |
+| Android 37 | Consultar la ficha solar con un token inválido | Mostrar 401 legible | Cuenta sin autorización |
+| Android 37 | Consultar `p10:v1:lunar`, alternar filtro y enviar | Mostrar la ficha lunar, aplicar filtro y publicar con versión | Ficha lunar visible y publicación de versión 1 confirmada |
+| Android 37 | Consultar `p10:v1:solar` sin un servicio alcanzable | Conservar la ficha local y ofrecer reintento | Ficha solar local y control Reintentar visibles |
+| Android 37 | Abrir RA y negar permiso de cámara en el diálogo del sistema | Mostrar explicación y conservar el regreso a la ficha | App mostró «Permiso de cámara rechazado» |
+| iOS 27.2 | Compilar para simulador, instalar y abrir | Mostrar ficha local y controles | Inicio visible y texto correcto |
+| iOS arm64 | Compilar con el SDK de dispositivo | Crear la app arm64 | Compilación correcta. Firma, instalación y ARKit en hardware físico pendientes |
+
+Las capturas de [generación del QR y ejecución en iOS](../README.md#aplicaciones-móviles) forman parte del README.
+
+| Lectura del QR generado | Filtro en la ficha lunar |
+| --- | --- |
+| ![Ficha solar consultada al importar el QR](../evidence/android-qr-image-read.png) | ![Ficha lunar con el filtro frío](../evidence/android-filter.png) |
+
+| QR inválido | Recurso inexistente | Sin autorización |
+| --- | --- | --- |
+| ![Mensaje de QR inválido](../evidence/android-qr-invalid.png) | ![Mensaje de ficha inexistente](../evidence/android-qr-not-found.png) | ![Mensaje de acceso sin autorización](../evidence/android-qr-unauthorized.png) |
+
+| Ficha local sin conexión | Permiso de cámara rechazado |
+| --- | --- |
+| ![Ficha solar local y reintento](../evidence/android-offline.png) | ![Mensaje de permiso rechazado en la vista RA](../evidence/android-camera-denied.png) |
