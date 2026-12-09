@@ -5,6 +5,10 @@ on:
     branches: [feature/android-tv]
     paths: [.github/workflows/tv-emulator.yml, scripts/collect-tv-emulator.py]
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
 permissions:
   contents: read
 
@@ -18,6 +22,19 @@ jobs:
         shell: bash
         run: |
           sudo chmod a+rw /dev/kvm
+          sdk_bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+          if [[ ! -x "$sdk_bin/sdkmanager" ]]; then
+            sudo install -d -o "$(id -u)" "$ANDROID_HOME"
+            curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip -o "$RUNNER_TEMP/android-tools.zip"
+            unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$RUNNER_TEMP/android-tools"
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            mv "$RUNNER_TEMP/android-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          fi
+          export PATH="$sdk_bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          printf '%s\n' "$sdk_bin" "$ANDROID_HOME/emulator" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
           sdkmanager 'emulator' 'platform-tools' 'platforms;android-36' 'system-images;android-34;android-tv;x86_64' 'system-images;android-34;google_apis;x86_64'
           echo no | avdmanager create avd --name orbita-tv --package 'system-images;android-34;android-tv;x86_64' --device tv_1080p --force
           echo no | avdmanager create avd --name orbita-mobile --package 'system-images;android-34;google_apis;x86_64' --device pixel_5 --force
