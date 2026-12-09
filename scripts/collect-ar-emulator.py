@@ -31,7 +31,7 @@ def tap(x, y):
 
 def tap_label(label):
     for item in nodes():
-        if label in item.get("text", ""):
+        if label.casefold() in item.get("text", "").casefold():
             left, top, right, bottom = map(int, re.findall(r"\d+", item.get("bounds")))
             tap((left + right) // 2, (top + bottom) // 2)
             return True
