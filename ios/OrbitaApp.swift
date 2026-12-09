@@ -91,7 +91,7 @@ struct HomeScreen: View {
     @State private var operation = Task<Void, Never> {}
 
     private enum Sheet: String, Identifiable {
-        case code, qr, connection, scanner
+        case code, qr, connection, scanner, scene
         var id: String { rawValue }
     }
 
@@ -118,6 +118,7 @@ struct HomeScreen: View {
                     Text("Leer QR desde imagen").frame(maxWidth: .infinity)
                 }.buttonStyle(.bordered)
                 action("Ingresar código de ficha") { sheet = .code }
+                action("Abrir realidad aumentada") { sheet = .scene }
                 action("Enviar ficha a Android TV", publish).disabled(publishing)
                 action("Configurar conexión") { sheet = .connection }
             }
@@ -165,6 +166,8 @@ struct HomeScreen: View {
                                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                             SecureField("Token de presentador", text: $token)
                         }.navigationTitle("Conexión")
+                    case .scene:
+                        ArScreen(color: UIColor(Color(hex: filtered ? "#BFD7FF" : exhibit.color)))
                     case .scanner:
                         QrScanner { payload in sheet = nil; select(payload) }
                             .ignoresSafeArea().navigationTitle("Escanear QR")

@@ -1,6 +1,7 @@
 package mx.p10.mobile
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.Typeface
@@ -81,17 +82,22 @@ class MainActivity : ComponentActivity() {
             openImage.launch(arrayOf("image/*"))
         })
         screen.addView(button("Ingresar código de ficha", ::enterCode))
+        screen.addView(button("Abrir realidad aumentada") {
+            startActivity(Intent(this, ArActivity::class.java).putExtra("tone", exhibitTone()))
+        })
         share = button("Enviar ficha a Android TV", ::publish)
         screen.addView(share)
         screen.addView(button("Configurar conexión", ::configure))
         updateExhibit()
     }
 
+    private fun exhibitTone() = if (filtered) 0xffbfd7ff.toInt()
+        else runCatching { Color.parseColor(exhibit.color) }.getOrDefault(0xfff5af63.toInt())
+
     private fun updateExhibit() {
-        val tone = runCatching { Color.parseColor(exhibit.color) }.getOrDefault(0xfff5af63.toInt())
         panel.background = GradientDrawable().apply {
             cornerRadius = dp(20).toFloat()
-            setColor(if (filtered) 0xffbfd7ff.toInt() else tone)
+            setColor(exhibitTone())
         }
         title.text = exhibit.title
         description.text = exhibit.description
