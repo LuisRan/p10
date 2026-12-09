@@ -29,3 +29,28 @@ Las capturas de [generación del QR y ejecución en iOS](../README.md#aplicacion
 | Ficha local sin conexión | Permiso de cámara rechazado |
 | --- | --- |
 | ![Ficha solar local y reintento](../evidence/android-offline.png) | ![Mensaje de permiso rechazado en la vista RA](../evidence/android-camera-denied.png) |
+
+## Compilaciones y reproducción
+
+[Salida de Gradle, Node y Xcode](../evidence/compilacion.txt). La compilación conjunta corresponde al commit `4d4f2c4`. La validación del QR y el rechazo de permisos se recorrieron en Android 37 en la integración móvil y de AR. En la [guía de RA](Realidad%20aumentada.md) están los pasos de colocación y el procedimiento de medición.
+
+## Intercambio y navegación
+
+| Destino | Entrada o paso | Resultado esperado | Resultado observado |
+| --- | --- | --- | --- |
+| Android 37, dos aplicaciones en un mismo AVD | Enviar la ficha lunar desde el cliente móvil y abrir el APK de TV | Comprobar que ambos clientes comparten una revisión | Móvil y módulo TV mostraron la versión 3 |
+| Módulo TV en Android 37 | D-pad abajo, selección y Atrás | Enfocar detalles, mostrar el código, regresar | Foco de detalles visible, código `p10:v1:lunar` y retorno al estado sincronizado |
+| Módulo TV en Android 37 | Detener y reiniciar el servicio de demostración | Mostrar error, retirar la ficha anterior y reconectar | «Conexión interrumpida» al detener, «Conectado · esperando al móvil» al reiniciar |
+| AVD Android TV 36 x86_64 | Abrir el APK de TV con un token de visor | El dispositivo reporta Leanback y muestra el estado conectado | AVD conectado y en espera, con el APK de TV ejecutándose |
+
+| Publicación desde el móvil | Recepción y foco del módulo TV en el AVD del teléfono |
+| --- | --- |
+| ![Confirmación móvil de la versión 3](../evidence/android-mobile-sent.png) | ![Ficha lunar y botón enfocado](../evidence/tv-module-preview.png) |
+
+| Detalles del módulo TV | Interrupción | Reconexión |
+| --- | --- | --- |
+| ![Código lunar en los detalles](../evidence/tv-module-details-preview.png) | ![Ficha retirada y mensaje de error](../evidence/tv-module-disconnected-preview.png) | ![Conexión restablecida](../evidence/tv-module-reconnected-preview.png) |
+
+### Inicio en el AVD Android TV 36
+
+![Aplicación de TV conectada en el emulador Android TV 36](../evidence/android-tv-waiting.png)
