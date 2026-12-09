@@ -53,7 +53,7 @@ Las capturas de [generación del QR y ejecución en iOS](../README.md#aplicacion
 
 ### AVD Android TV 36
 
-El dispositivo reportó Leanback. La automatización de la interfaz del móvil agotó el tiempo de espera en ese runner y el escenario publicó las selecciones desde un presentador simulado. La publicación real desde el cliente móvil se observó en la prueba local con las dos aplicaciones en Android 37. [Ejecución del AVD Android TV](https://github.com/LuisRan/p10/actions/runs/48251218656).
+El dispositivo reportó Leanback. El emulador móvil del runner mostró el aviso «System UI isn’t responding». Al agotar el tiempo de espera, el escenario publicó las selecciones desde un presentador simulado. La publicación real desde el cliente móvil se observó en la prueba local con las dos aplicaciones en Android 37. [Ejecución del AVD Android TV](https://github.com/LuisRan/p10/actions/runs/48251218656).
 
 | En espera | Selección lunar y foco | Detalles con el código lunar |
 | --- | --- | --- |
