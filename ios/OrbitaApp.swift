@@ -64,7 +64,11 @@ struct Exchange {
         }
         let selection: Selection = try await request("v1/selection")
         let body = try JSONEncoder().encode(Publication(id: id, version: selection.version, key: UUID().uuidString))
-        return try await request("v1/selection", body: body)
+        do {
+            return try await request("v1/selection", body: body)
+        } catch is URLError where !Task.isCancelled {
+            return try await request("v1/selection", body: body)
+        }
     }
 }
 
@@ -79,6 +83,7 @@ struct HomeScreen: View {
     @State private var exhibit = ExhibitCard.offline
     @State private var status = "Ficha solar disponible sin conexión."
     @State private var filtered = false
+    @State private var publishing = false
     @State private var code = ""
     @State private var image: PhotosPickerItem?
     @State private var sheet: Sheet?
@@ -113,7 +118,7 @@ struct HomeScreen: View {
                     Text("Leer QR desde imagen").frame(maxWidth: .infinity)
                 }.buttonStyle(.bordered)
                 action("Ingresar código de ficha") { sheet = .code }
-                action("Enviar ficha a Android TV", publish)
+                action("Enviar ficha a Android TV", publish).disabled(publishing)
                 action("Configurar conexión") { sheet = .connection }
             }
             .padding(22)
@@ -210,8 +215,13 @@ struct HomeScreen: View {
     }
 
     private func publish() {
+        guard !publishing else { return }
+        publishing = true
+        let id = exhibit.id
         begin("Enviando ficha…", retrying: publish) {
-            let result = try await Exchange(endpoint: endpoint, token: token).publish(id: exhibit.id)
+            defer { publishing = false }
+            guard !Task.isCancelled else { return }
+            let result = try await Exchange(endpoint: endpoint, token: token).publish(id: id)
             guard !Task.isCancelled else { return }
             status = "Ficha enviada a la TV. Versión \(result.version)."
         }
