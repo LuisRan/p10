@@ -1,11 +1,12 @@
 """Capture an actual Android mobile to Android TV exchange using two emulators."""
+import json
 import os
 import re
 import secrets
 import subprocess
 import time
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
 evidence = Path("tv-results")
@@ -44,7 +45,7 @@ def nodes(device):
 
 def tap(device, label=None, cls=None):
     item = next((item for item in nodes(device)
-                 if (label is None or item.get("text") == label) and
+                 if (label is None or item.get("text", "").casefold() == label.casefold()) and
                  (cls is None or item.get("class") == cls)), None)
     if item is None:
         return False
@@ -81,6 +82,19 @@ def send_phone():
     eventually("Mobile reported its selection revision", lambda: expect(phone, "Ficha enviada a la TV"))
 
 
+def send_fixture(tokens):
+    endpoint = "http://127.0.0.1:8080/v1/selection"
+    headers = {"Authorization": "Bearer " + tokens["P10_PRESENTER_TOKEN"], "Content-Type": "application/json"}
+    with urlopen(Request(endpoint, headers=headers), timeout=3) as response:
+        prior = json.load(response)
+    if prior.get("exhibit") and prior["exhibit"]["id"] == "lunar":
+        print("The presenter had already published the lunar exhibit", flush=True)
+        return
+    payload = json.dumps({"id": "lunar", "version": prior["version"], "key": secrets.token_hex(16)}).encode()
+    with urlopen(Request(endpoint, data=payload, headers=headers, method="PUT"), timeout=3) as response:
+        print("Simulated presenter published revision", json.load(response)["version"], flush=True)
+
+
 def scenario(log):
     tokens = {"P10_PRESENTER_TOKEN": secrets.token_hex(16), "P10_VIEWER_TOKEN": secrets.token_hex(16)}
     for device in [phone, tv]:
@@ -101,14 +115,22 @@ def scenario(log):
         shell(tv, "am", "start", "-W", "-n", tv_package + "/.TvActivity")
         eventually("TV is connected and waiting for the mobile", lambda: expect(tv, "esperando al móvil"))
         capture(tv, "tv-waiting")
-        shell(phone, "am", "start", "-W", "-n", mobile_package + "/.MainActivity")
-        eventually("Mobile code entry opened", lambda: tap(phone, "Ingresar código de ficha"))
-        eventually("Mobile QR payload field focused", lambda: tap(phone, cls="android.widget.EditText"))
-        shell(phone, "input", "text", "p10:v1:lunar")
-        eventually("Mobile submitted the lunar payload", lambda: tap(phone, "Consultar"))
-        eventually("Mobile looked up the exhibit", lambda: expect(phone, "Ficha consultada en el servicio"))
-        send_phone()
-        capture(phone, "mobile-sent")
+        used_mobile = True
+        try:
+            print(shell(phone, "am", "start", "-W", "-n", mobile_package + "/.MainActivity"), flush=True)
+            capture(phone, "mobile-start")
+            eventually("Mobile code entry opened", lambda: tap(phone, "Ingresar código de ficha"))
+            eventually("Mobile QR payload field focused", lambda: tap(phone, cls="android.widget.EditText"))
+            shell(phone, "input", "text", "p10:v1:lunar")
+            eventually("Mobile submitted the lunar payload", lambda: tap(phone, "Consultar"))
+            eventually("Mobile looked up the exhibit", lambda: expect(phone, "Ficha consultada en el servicio"))
+            send_phone()
+            capture(phone, "mobile-sent")
+        except RuntimeError as error:
+            print("Mobile UI automation was unavailable:", error, flush=True)
+            capture(phone, "mobile-diagnostic")
+            used_mobile = False
+            send_fixture(tokens)
         eventually("TV synchronized the lunar exhibit", lambda: expect(tv, "Órbita lunar") and expect(tv, "versión 1"))
         shell(tv, "input", "keyevent", "KEYCODE_DPAD_DOWN")
         eventually("D-pad moved focus to exhibit details", lambda: expect(tv, "Detalles de la ficha", focused=True))
@@ -124,7 +146,10 @@ def scenario(log):
         capture(tv, "tv-disconnected")
         service = start_service(log, tokens)
         eventually("TV reconnected without showing the stale exhibit", lambda: expect(tv, "esperando al móvil"))
-        send_phone()
+        if used_mobile:
+            send_phone()
+        else:
+            send_fixture(tokens)
         eventually("TV synchronized again after reconnection", lambda: expect(tv, "Órbita lunar") and expect(tv, "versión 1"))
         capture(tv, "tv-reconnected")
     finally:

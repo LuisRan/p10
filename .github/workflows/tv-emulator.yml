@@ -36,12 +36,12 @@ jobs:
           set +o pipefail
           yes | sdkmanager --licenses >/dev/null
           set -o pipefail
-          sdkmanager 'emulator' 'platform-tools' 'platforms;android-36' 'system-images;android-34;android-tv;x86' 'system-images;android-34;google_apis;x86_64'
+          sdkmanager 'emulator' 'platform-tools' 'platforms;android-36' 'system-images;android-36;android-tv;x86_64' 'system-images;android-34;google_apis;x86_64'
           mkdir -p "$ANDROID_AVD_HOME" tv-results
           mkdir -p "$HOME/.android"
           if [[ ! -s "$HOME/.android/adbkey" ]]; then adb keygen "$HOME/.android/adbkey"; fi
           adb start-server
-          echo no | avdmanager create avd --name orbita-tv --package 'system-images;android-34;android-tv;x86' --device tv_1080p --force
+          echo no | avdmanager create avd --name orbita-tv --package 'system-images;android-36;android-tv;x86_64' --device tv_1080p --force
           echo no | avdmanager create avd --name orbita-mobile --package 'system-images;android-34;google_apis;x86_64' --device pixel_5 --force
           mkdir -p tv-results
           "$ANDROID_HOME/emulator/emulator" -avd orbita-tv -port 5556 -skip-adb-auth -no-window -no-audio -no-snapshot -gpu swiftshader -memory 1536 -cores 2 > tv-results/tv-boot.log 2>&1 &
