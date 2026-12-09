@@ -61,8 +61,14 @@ def main():
         time.sleep(1)
         tap_label("While using the app")
     time.sleep(3)
+    first_state = labels()
+    if "No se pudo iniciar" in first_state:
+        assert tap_label("Iniciar RA")
+        time.sleep(4)
+        first_state = labels()
     capture("scanning")
-    labels()
+    if "No se pudo iniciar" in first_state:
+        return False
 
     controller = EmulatorControllerStub(grpc.insecure_channel("127.0.0.1:8554"))
     found = False
@@ -99,6 +105,7 @@ def main():
 try:
     success = main()
 finally:
+    (evidence / "ar-device.log").write_bytes(adb("logcat", "-d", "OrbitaAR:V", "ARCore:V", "native:V", "AndroidRuntime:E", "*:S"))
     (evidence / "device.log").write_bytes(adb("logcat", "-d", "-t", "2600"))
     capture("last-screen")
 

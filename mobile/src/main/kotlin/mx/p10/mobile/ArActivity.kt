@@ -8,6 +8,7 @@ import android.opengl.GLSurfaceView
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -22,6 +23,7 @@ import com.google.ar.core.exceptions.UnavailableApkTooOldException
 import com.google.ar.core.exceptions.UnavailableArcoreNotInstalledException
 import com.google.ar.core.exceptions.UnavailableDeviceNotCompatibleException
 import com.google.ar.core.exceptions.UnavailableSdkTooOldException
+import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
 
 class ArActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
@@ -148,9 +150,13 @@ class ArActivity : Activity() {
             status.text = "Escaneando. Mueve el móvil lentamente sobre una mesa."
             handler.postDelayed(timeout, 90_000)
         } catch (error: Exception) {
+            Log.w("OrbitaAR", "Could not start AR session", error)
+            session?.close()
+            session = null
             status.text = when (error) {
                 is UnavailableDeviceNotCompatibleException -> "Este dispositivo no admite ARCore."
-                is UnavailableArcoreNotInstalledException, is UnavailableApkTooOldException ->
+                is UnavailableArcoreNotInstalledException, is UnavailableApkTooOldException,
+                is UnavailableUserDeclinedInstallationException ->
                     "Instala o actualiza Servicios de Google Play para RA y vuelve a intentar."
                 is UnavailableSdkTooOldException -> "Actualiza la aplicación para abrir la sesión RA."
                 else -> "No se pudo iniciar la cámara RA. Verifica los servicios y vuelve a intentar."
