@@ -62,3 +62,5 @@ El [ensayo x86 con Android 11](https://github.com/LuisRan/p10/actions/runs/48251
 | Pérdida de seguimiento dentro de la cámara virtual | Servicios AR faltantes |
 | --- | --- |
 | ![Escena de cámara virtual y aviso de seguimiento perdido](../evidence/android-ar-tracking-lost.png) | ![Mensaje para instalar o actualizar los servicios de RA](../evidence/android-ar-services.png) |
+
+La sesión local de cámara procesó 1,219 cuadros en 57.214 s, con 21.31 cuadros por segundo y una media de 0.57 ms de CPU por cuadro en el render. El dato describe esa sesión del emulador con seguimiento inestable. [Registro de rendimiento](../evidence/rendimiento-ar.txt).
