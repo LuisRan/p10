@@ -25,3 +25,19 @@ node service/server.mjs
 | Android 37, QR generado | iOS 27.2, ficha local |
 | --- | --- |
 | ![Diálogo con el QR de la ficha solar](evidence/android-qr.png) | ![Órbita QR en iPhone 18 Pro Simulator](evidence/ios-home.png) |
+
+## Realidad aumentada
+
+En el móvil, abre **Abrir realidad aumentada → Iniciar RA**. Concede permiso a la cámara, mueve el teléfono lentamente sobre una mesa bien iluminada y toca dentro del plano detectado. **Girar satélite** rota el contenido anclado. Otro toque dentro de un plano mueve el satélite. La app avisa cuando pierde y recupera el seguimiento y pausa la cámara al pasar 90 segundos o al salir de la vista.
+
+- Android físico requiere un dispositivo compatible con [ARCore](https://developers.google.com/ar/devices/) y los Servicios de Google Play para RA. El [emulador de RA de Google](https://developers.google.com/ar/develop/java/emulator) usa una imagen x86 con cámara de escena virtual.
+- iOS físico requiere un iPhone o iPad con ARKit. `ios/build.sh device` produce una compilación para iOS con arquitectura arm64. Firma la app y el framework con tu identidad y perfil para instalar en hardware. El simulador permite probar la ficha y las funciones de QR sin cámara física.
+
+## Android TV y sincronización
+
+1. Compila con `./gradlew :mobile:assembleDebug :tv:assembleDebug`. Instala `tv/build/outputs/apk/debug/tv-debug.apk` en un Android TV físico o en un AVD con imagen Android TV y abre **Órbita QR TV**.
+2. En **Configurar conexión** del televisor escribe el endpoint y el token de visor. Los AVD del mismo equipo usan `http://10.0.2.2:8080`. Para equipos físicos usa un endpoint HTTPS alcanzable desde ambos, con el puerto del servicio tras un proxy.
+3. Escanea o ingresa `p10:v1:lunar` en el móvil y pulsa **Enviar ficha a Android TV**. La TV consulta el estado cada 2.5 segundos mientras está visible. Usa el mando para moverte entre controles, pulsa selección para abrir detalles y Atrás para regresar.
+4. Detén el servicio para ver el aviso de conexión. Reinícialo y vuelve a enviar la ficha. La TV reintenta sola cada cinco segundos durante la desconexión. El servicio requiere red para consultar y compartir. El QR local, la ficha solar, el filtro y la RA con servicios instalados funcionan sin backend.
+
+[Pruebas, capturas y limitaciones](README%20for%20IAS/Pruebas.md) · [Detalles de RA](README%20for%20IAS/Realidad%20aumentada.md) · [Sprint y contribución](README%20for%20IAS/Entrega.md)

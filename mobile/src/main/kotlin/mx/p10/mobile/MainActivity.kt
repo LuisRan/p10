@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var description: TextView
     private lateinit var status: TextView
     private lateinit var retry: Button
+    private lateinit var share: Button
     private var retryAction: (() -> Unit)? = null
 
     private val scan = registerForActivityResult(ScanContract()) { result ->
@@ -84,7 +85,8 @@ class MainActivity : ComponentActivity() {
         screen.addView(button("Abrir realidad aumentada") {
             startActivity(Intent(this, ArActivity::class.java).putExtra("tone", exhibitTone()))
         })
-        screen.addView(button("Enviar ficha a Android TV", ::publish))
+        share = button("Enviar ficha a Android TV", ::publish)
+        screen.addView(share)
         screen.addView(button("Configurar conexión", ::configure))
         updateExhibit()
     }
@@ -184,13 +186,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun publish() {
+        if (!share.isEnabled) return
+        share.isEnabled = false
         val request = ++operation
         val id = exhibit.id
         message("Enviando ficha…")
         work.execute {
             val result = runCatching { api().publish(id) }
             runOnUiThread {
-                if (request != operation || isDestroyed) return@runOnUiThread
+                if (isDestroyed) return@runOnUiThread
+                share.isEnabled = true
+                if (request != operation) return@runOnUiThread
                 result.onSuccess { message("Ficha enviada a la TV. Versión ${it.version}.") }
                     .onFailure { message(errorLabel(it), ::publish) }
             }

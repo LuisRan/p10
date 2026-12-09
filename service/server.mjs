@@ -30,12 +30,7 @@ export function createService({ presenter, viewer, now = Date.now, ttl = 120_000
   let selection = { version: 0, exhibit: null, updatedAt: null };
   const requests = new Map();
 
-  return http.createServer(async (request, response) => {
-    const send = (status, data) => {
-      response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      response.end(JSON.stringify(data));
-    };
-    const deny = (status, error) => send(status, { error });
+  function expireState() {
     const time = now();
     if (selection.exhibit && time - selection.updatedAt >= ttl) {
       selection = { version: selection.version + 1, exhibit: null, updatedAt: null };
@@ -43,6 +38,14 @@ export function createService({ presenter, viewer, now = Date.now, ttl = 120_000
     for (const [id, previous] of requests) {
       if (time - previous.time >= ttl) requests.delete(id);
     }
+  }
+
+  return http.createServer({ requestTimeout: 10_000, connectionsCheckingInterval: 2000 }, async (request, response) => {
+    const send = (status, data) => {
+      response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      response.end(JSON.stringify(data));
+    };
+    const deny = (status, error) => send(status, { error });
 
     const path = request.url;
     if (request.method === 'GET' && path === '/health') return send(200, { status: 'ok' });
@@ -57,7 +60,10 @@ export function createService({ presenter, viewer, now = Date.now, ttl = 120_000
       return exhibits.has(id) ? send(200, exhibits.get(id)) : deny(404, 'not_found');
     }
     if (path !== '/v1/selection') return deny(404, 'not_found');
-    if (request.method === 'GET') return send(200, selection);
+    if (request.method === 'GET') {
+      expireState();
+      return send(200, selection);
+    }
     if (request.method !== 'PUT') return deny(405, 'method_not_allowed');
     if (role !== 'presenter') return deny(403, 'forbidden');
 
@@ -68,6 +74,7 @@ export function createService({ presenter, viewer, now = Date.now, ttl = 120_000
         typeof key !== 'string' || !requestId.test(key)) return deny(400, 'invalid_selection');
     if (!exhibits.has(id)) return deny(404, 'not_found');
 
+    expireState();
     const previous = requests.get(key);
     if (previous) {
       return previous.id === id && previous.version === version

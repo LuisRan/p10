@@ -1,0 +1,1 @@
+12-09 01:27:29.621  6227  6227 I OrbitaAR: durationMs=57214 frames=1219 fps=21.305974062292446 cpuMeanMs=0.571919

@@ -1,0 +1,30 @@
+Verificación local del código integrado
+Commit 4d4f2c4 · Merge branch 'main' into feature/android-tv
+Xcode 27.2
+Build version 27B52
+
+$ ./gradlew --offline :mobile:assembleDebug :tv:assembleDebug :shared:jvmTest --rerun-tasks
+> Task :shared:jvmTest
+> Task :tv:assembleDebug
+> Task :mobile:assembleDebug
+BUILD SUCCESSFUL in 18s
+82 actionable tasks: 82 executed
+
+$ node --test service/server.test.mjs
+✔ authorization, invalid and missing exhibits, races, retries and expiration (62.625291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 272.686416
+
+$ ios/build.sh simulator
+> Task :shared:linkDebugFrameworkIosSimulatorArm64 UP-TO-DATE
+BUILD SUCCESSFUL in 1s
+
+$ ios/build.sh device
+> Task :shared:linkDebugFrameworkIosArm64 UP-TO-DATE
+BUILD SUCCESSFUL in 1s

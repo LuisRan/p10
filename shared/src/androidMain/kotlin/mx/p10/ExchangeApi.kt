@@ -1,6 +1,7 @@
 package mx.p10
 
 import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import java.util.UUID
@@ -28,7 +29,12 @@ class ExchangeApi(endpoint: String, private val token: String) {
     fun publish(id: String): Selection {
         val version = selection().version
         val body = JSONObject().put("id", id).put("version", version).put("key", UUID.randomUUID().toString())
-        return request("/v1/selection", body).toSelection()
+        val response = try {
+            request("/v1/selection", body)
+        } catch (_: IOException) {
+            request("/v1/selection", body)
+        }
+        return response.toSelection()
     }
 
     private fun request(path: String, body: JSONObject? = null): JSONObject {
