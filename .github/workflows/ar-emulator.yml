@@ -36,11 +36,11 @@ jobs:
           set +o pipefail
           yes | sdkmanager --licenses >/dev/null
           set -o pipefail
-          sdkmanager 'emulator' 'platform-tools' 'platforms;android-36' 'system-images;android-34;google_apis;x86_64'
+          sdkmanager 'emulator' 'platform-tools' 'platforms;android-36' 'system-images;android-30;google_apis;x86_64'
           mkdir -p "$ANDROID_AVD_HOME" ar-results
-          echo no | avdmanager create avd --name orbita-ar --package 'system-images;android-34;google_apis;x86_64' --device pixel_5 --force
+          echo no | avdmanager create avd --name orbita-ar --package 'system-images;android-30;google_apis;x86_64' --device pixel_5 --force
           adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd orbita-ar -no-window -no-audio -no-snapshot -gpu swiftshader -camera-back virtualscene -grpc 8554 > ar-results/emulator.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd orbita-ar -no-window -no-audio -no-snapshot -gpu swiftshader -camera-back virtualscene -camera-front none -grpc 8554 > ar-results/emulator.log 2>&1 &
           curl -fsSL --retry 3 https://github.com/google-ar/arcore-android-sdk/releases/download/1.58.0/Google_Play_Services_for_AR_1.58.0_x86_for_emulator.apk -o /tmp/arcore.apk
           python3 -m venv /tmp/orbita-grpc
           /tmp/orbita-grpc/bin/pip install grpcio-tools
@@ -53,6 +53,7 @@ jobs:
           timeout 240 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 3; done'
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
+          adb shell dumpsys media.camera > ar-results/camera.log
           adb install -r /tmp/arcore.apk
           adb logcat -c
           adb install -r mobile/build/outputs/apk/debug/mobile-debug.apk
