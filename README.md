@@ -40,4 +40,4 @@ En el móvil, abre **Abrir realidad aumentada → Iniciar RA**. Concede permiso 
 3. Escanea o ingresa `p10:v1:lunar` en el móvil y pulsa **Enviar ficha a Android TV**. La TV consulta el estado cada 2.5 segundos mientras está visible. Usa el mando para moverte entre controles, pulsa selección para abrir detalles y Atrás para regresar.
 4. Detén el servicio para ver el aviso de conexión. Reinícialo y vuelve a enviar la ficha. La TV reintenta sola cada cinco segundos durante la desconexión. El servicio requiere red para consultar y compartir. El QR local, la ficha solar, el filtro y la RA con servicios instalados funcionan sin backend.
 
-[Pruebas, capturas y limitaciones](README%20for%20IAS/Pruebas.md) · [Sprint y contribución](README%20for%20IAS/Entrega.md)
+[Pruebas, capturas y limitaciones](README%20for%20IAS/Pruebas.md) · [Detalles de RA](README%20for%20IAS/Realidad%20aumentada.md) · [Sprint y contribución](README%20for%20IAS/Entrega.md)

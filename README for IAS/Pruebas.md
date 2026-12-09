@@ -41,7 +41,7 @@ Las capturas de [generación del QR y ejecución en iOS](../README.md#aplicacion
 | Android 37, dos aplicaciones en un mismo AVD | Enviar la ficha lunar desde el cliente móvil y abrir el APK de TV | Comprobar que ambos clientes comparten una revisión | Móvil y módulo TV mostraron la versión 3 |
 | Módulo TV en Android 37 | D-pad abajo, selección y Atrás | Enfocar detalles, mostrar el código, regresar | Foco de detalles visible, código `p10:v1:lunar` y retorno al estado sincronizado |
 | Módulo TV en Android 37 | Detener y reiniciar el servicio de demostración | Mostrar error, retirar la ficha anterior y reconectar | «Conexión interrumpida» al detener, «Conectado · esperando al móvil» al reiniciar |
-| AVD Android TV 36 x86_64 | Abrir el APK de TV con un token de visor | El dispositivo reporta Leanback y muestra el estado conectado | AVD conectado y en espera, con el APK de TV ejecutándose |
+| AVD Android TV 36 x86_64 | Abrir el APK de TV con un token de visor y publicar la ficha lunar | Mostrar espera inicial, sincronización, foco, detalles, Atrás, error y reconexión | Pasó la prueba con un presentador simulado que publicó por la API |
 
 | Publicación desde el móvil | Recepción y foco del módulo TV en el AVD del teléfono |
 | --- | --- |
@@ -51,9 +51,17 @@ Las capturas de [generación del QR y ejecución en iOS](../README.md#aplicacion
 | --- | --- | --- |
 | ![Código lunar en los detalles](../evidence/tv-module-details-preview.png) | ![Ficha retirada y mensaje de error](../evidence/tv-module-disconnected-preview.png) | ![Conexión restablecida](../evidence/tv-module-reconnected-preview.png) |
 
-### Inicio en el AVD Android TV 36
+### AVD Android TV 36
 
-![Aplicación de TV conectada en el emulador Android TV 36](../evidence/android-tv-waiting.png)
+El dispositivo reportó Leanback. La automatización de la interfaz del móvil agotó el tiempo de espera en ese runner y el escenario publicó las selecciones desde un presentador simulado. La publicación real desde el cliente móvil se observó en la prueba local con las dos aplicaciones en Android 37. [Ejecución del AVD Android TV](https://github.com/LuisRan/p10/actions/runs/48251218656).
+
+| En espera | Selección lunar y foco | Detalles con el código lunar |
+| --- | --- | --- |
+| ![Aplicación de TV conectada en el emulador](../evidence/android-tv-waiting.png) | ![Órbita lunar sincronizada y control enfocado](../evidence/android-tv-synchronized.png) | ![Detalles de la ficha en el emulador](../evidence/android-tv-details.png) |
+
+| Interrupción del servicio | Nueva selección después de recuperar la conexión |
+| --- | --- |
+| ![Selección retirada durante la desconexión](../evidence/android-tv-disconnected.png) | ![Órbita lunar tras la reconexión](../evidence/android-tv-reconnected.png) |
 
 ## Validación de ARCore
 
