@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleName</key><string>Órbita QR</string>
+    <key>CFBundleDisplayName</key><string>Órbita QR</string>
+    <key>CFBundleExecutable</key><string>OrbitaQR</string>
+    <key>CFBundleIdentifier</key><string>mx.p10.ios</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>LSRequiresIPhoneOS</key><true/>
+    <key>NSCameraUsageDescription</key><string>Escanea códigos QR y coloca un satélite en realidad aumentada.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Conecta Órbita QR con el servicio de demostración.</string>
+    <key>NSAppTransportSecurity</key><dict>
+        <key>NSAllowsLocalNetworking</key><true/>
+    </dict>
+    <key>UILaunchScreen</key><dict/>
+</dict></plist>

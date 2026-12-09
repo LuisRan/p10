@@ -26,3 +26,7 @@ flowchart LR
 - `GET /v1/selection` devuelve `{version,exhibit,updatedAt}` con fecha Unix en milisegundos. `PUT /v1/selection` acepta `{id,version,key}`. La clave de idempotencia evita que una retransmisión vuelva a publicar y una versión obsoleta devuelve 409. La selección expira tras dos minutos y el estado se reinicia al reiniciar el servicio de demostración.
 - Se usan tokens Bearer distintos para presentador y visor. Sólo el presentador publica. Los tokens se configuran fuera del repositorio. El puerto escucha en loopback por defecto. Al exponerlo fuera de los emuladores, usar HTTPS con un proxy y distribuir los tokens por un canal privado.
 - El servicio Node no necesita una cuenta ni infraestructura de pago. Las fichas solar y lunar son datos propios de demostración. KMP comparte validación, modelo y ficha solar entre las dos aplicaciones móviles. Cada plataforma usa sus APIs nativas de cámara, red y RA.
+
+## Integraciones móviles
+
+Android SDK 36, AGP 9.1.1, Kotlin 2.4.20 y Gradle 9.3.1. Android usa ZXing Core 3.5.4 para generar y reconocer QR y ZXing Android Embedded 4.3.0 para cámara. iOS usa Core Image para crear el QR, Vision para imágenes y VisionKit para cámara. Ambas apps validan los valores con el módulo KMP. El filtro visual se aplica con colores nativos en Android y SwiftUI.
