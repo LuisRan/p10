@@ -18,3 +18,4 @@ rootProject.name = "OrbitaQR"
 include(":shared")
 
 include(":mobile")
+include(":tv")
