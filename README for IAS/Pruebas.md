@@ -54,3 +54,11 @@ Las capturas de [generación del QR y ejecución en iOS](../README.md#aplicacion
 ### Inicio en el AVD Android TV 36
 
 ![Aplicación de TV conectada en el emulador Android TV 36](../evidence/android-tv-waiting.png)
+
+## Validación de ARCore
+
+El [ensayo x86 con Android 11](https://github.com/LuisRan/p10/actions/runs/48251218661) abrió la cámara de escena virtual y mostró pérdida de seguimiento. En el AVD local de Android 11 ARM64 se abrió la misma escena y se capturó el aviso dentro de la cámara. El emulador registró fallos al consultar la pose integrada de la IMU. Quedaron pendientes el plano estable, la colocación, el giro del objeto anclado y la recuperación. ARKit se compiló para simulador y arm64. Su seguimiento queda pendiente en un iPhone o iPad compatible.
+
+| Pérdida de seguimiento dentro de la cámara virtual | Servicios AR faltantes |
+| --- | --- |
+| ![Escena de cámara virtual y aviso de seguimiento perdido](../evidence/android-ar-tracking-lost.png) | ![Mensaje para instalar o actualizar los servicios de RA](../evidence/android-ar-services.png) |
