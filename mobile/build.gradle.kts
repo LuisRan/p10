@@ -19,4 +19,5 @@ dependencies {
     implementation("androidx.activity:activity:1.11.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.ar:core:1.58.0")
 }

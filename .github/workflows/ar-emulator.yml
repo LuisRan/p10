@@ -1,0 +1,47 @@
+name: ARCore emulator evidence
+
+on:
+  push:
+    branches: [feature/mobile-ar]
+    paths: [.github/workflows/ar-emulator.yml, scripts/collect-ar-emulator.py]
+
+permissions:
+  contents: read
+
+jobs:
+  virtual-scene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure the x86 emulator
+        shell: bash
+        run: |
+          sudo chmod a+rw /dev/kvm
+          sdkmanager 'emulator' 'platform-tools' 'platforms;android-36' 'system-images;android-34;google_apis;x86_64'
+          echo no | avdmanager create avd --name orbita-ar --package 'system-images;android-34;google_apis;x86_64' --device pixel_5 --force
+          sed -i '/^hw.camera.back/d' ~/.android/avd/orbita-ar.avd/config.ini
+          echo 'hw.camera.back=virtualscene' >> ~/.android/avd/orbita-ar.avd/config.ini
+          mkdir -p ar-results
+          "$ANDROID_HOME/emulator/emulator" -avd orbita-ar -no-window -no-audio -no-snapshot -gpu swiftshader -camera-back virtualscene -grpc 8554 > ar-results/emulator.log 2>&1 &
+          curl -fsSL --retry 3 https://github.com/google-ar/arcore-android-sdk/releases/download/1.58.0/Google_Play_Services_for_AR_1.58.0_x86_for_emulator.apk -o /tmp/arcore.apk
+          python3 -m venv /tmp/orbita-grpc
+          /tmp/orbita-grpc/bin/pip install grpcio-tools
+          /tmp/orbita-grpc/bin/python -m grpc_tools.protoc -I"$ANDROID_HOME/emulator/lib" --python_out=/tmp/orbita-grpc --grpc_python_out=/tmp/orbita-grpc "$ANDROID_HOME/emulator/lib/emulator_controller.proto"
+      - name: Build and exercise the virtual scene
+        shell: bash
+        run: |
+          ./gradlew :mobile:assembleDebug :shared:jvmTest 2>&1 | tee ar-results/build.log
+          timeout 240 adb wait-for-device
+          timeout 240 bash -c 'until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 3; done'
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb install -r /tmp/arcore.apk
+          adb install -r mobile/build/outputs/apk/debug/mobile-debug.apk
+          PYTHONPATH=/tmp/orbita-grpc /tmp/orbita-grpc/bin/python scripts/collect-ar-emulator.py | tee ar-results/scenario.log
+      - name: Save logs and captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcore-emulator-evidence
+          path: ar-results
