@@ -8,6 +8,7 @@ on:
 env:
   ANDROID_HOME: /usr/local/lib/android/sdk
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_AVD_HOME: /tmp/p10-avd
 
 permissions:
   contents: read
@@ -36,10 +37,8 @@ jobs:
           yes | sdkmanager --licenses >/dev/null
           set -o pipefail
           sdkmanager 'emulator' 'platform-tools' 'platforms;android-36' 'system-images;android-34;google_apis;x86_64'
+          mkdir -p "$ANDROID_AVD_HOME" ar-results
           echo no | avdmanager create avd --name orbita-ar --package 'system-images;android-34;google_apis;x86_64' --device pixel_5 --force
-          sed -i '/^hw.camera.back/d' ~/.android/avd/orbita-ar.avd/config.ini
-          echo 'hw.camera.back=virtualscene' >> ~/.android/avd/orbita-ar.avd/config.ini
-          mkdir -p ar-results
           "$ANDROID_HOME/emulator/emulator" -avd orbita-ar -no-window -no-audio -no-snapshot -gpu swiftshader -camera-back virtualscene -grpc 8554 > ar-results/emulator.log 2>&1 &
           curl -fsSL --retry 3 https://github.com/google-ar/arcore-android-sdk/releases/download/1.58.0/Google_Play_Services_for_AR_1.58.0_x86_for_emulator.apk -o /tmp/arcore.apk
           python3 -m venv /tmp/orbita-grpc
